@@ -48,7 +48,8 @@ class LifeChestChecks(Toggle):
     
 class PortalShuffle(Toggle):
     """
-    Shuffle where all portals will send the player, Gnasty Gnorc is not shuffled
+    Shuffle where all portals will send the player, Gnasty Gnorc is not shuffled. If Portal Locks and Level Locks are enabled
+    then locked level names will start with "!" character instead of being replaced with locked.
     """
     display_name = "Portal Shuffle"
     

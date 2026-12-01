@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from random import choice
+
 from typing import TYPE_CHECKING
 
 from BaseClasses import Entrance, Region
@@ -7,9 +9,10 @@ from BaseClasses import Entrance, Region
 if TYPE_CHECKING:
     from .world import SpyroWorld
     
-def create_and_connect_regions(world: SpyroWorld) -> None:
+def create_and_connect_regions(world: SpyroWorld) -> dict[int, int]:
     create_all_regions(world)
-    connect_regions(world)
+    shuffled_levels = connect_regions(world)
+    return shuffled_levels
     
 def create_all_regions(world: SpyroWorld) -> None:
     Artisans = Region("Artisans", world.player, world.multiworld)
@@ -88,7 +91,9 @@ def create_all_regions(world: SpyroWorld) -> None:
     
     world.multiworld.regions += regions
     
-def connect_regions(world: SpyroWorld) -> None:
+def connect_regions(world: SpyroWorld) -> dict[int, int]:
+    shuffled_levels: dict = {}
+    
     Artisans = world.get_region("Artisans")
     Stone_Hill = world.get_region("Stone Hill")
     Dark_Hollow = world.get_region("Dark Hollow")
@@ -125,37 +130,99 @@ def connect_regions(world: SpyroWorld) -> None:
     Gnasty_Gnorc = world.get_region("Gnasty Gnorc")
     Gnastys_Loot = world.get_region("Gnastys Loot")
     
-    Artisans.connect(Stone_Hill, "Artisans to Stone Hill")
-    Artisans.connect(Dark_Hollow, "Artisans to Dark Hollow")
-    Artisans.connect(Town_Square, "Artisans to Town Square")
-    Artisans.connect(Toasty, "Artisans to Toasty")
-    Artisans.connect(Sunny_Flight, "Artisans to Sunny Flight")
     Artisans.connect(Peace_Keepers, "Artisans to Peace Keepers")
-    Peace_Keepers.connect(Dry_Canyon, "Peace Keepers to Dry Canyon")
-    Peace_Keepers.connect(Cliff_Town, "Peace Keepers to Cliff Town")
-    Peace_Keepers.connect(Ice_Cavern, "Peace Keepers to Ice Cavern")
-    Peace_Keepers.connect(Doctor_Shemp, "Peace Keepers to Doctor Shemp")
-    Peace_Keepers.connect(Night_Flight, "Peace Keepers to Night Flight")
     Peace_Keepers.connect(Magic_Crafters, "Peace Keepers to Magic Crafters")
-    Magic_Crafters.connect(Alpine_Ridge, "Magic Crafters to Alpine Ridge")
-    Magic_Crafters.connect(High_Caves, "Magic Crafters to High Caves")
-    Magic_Crafters.connect(Wizard_Peak, "Magic Crafters to Wizard Peak")
-    Magic_Crafters.connect(Blowhard, "Magic Crafters to Blowhard")
-    Magic_Crafters.connect(Crystal_Flight, "Magic Crafters to Crystal Flight")
     Magic_Crafters.connect(Beast_Makers, "Magic Crafters to Beast Makers")
-    Beast_Makers.connect(Terrace_Village, "Beast Makers to Terrace Village")
-    Beast_Makers.connect(Misty_Bog, "Beast Makers to Misty Bog")
-    Beast_Makers.connect(Tree_Tops, "Beast Makers to Tree Tops")
-    Beast_Makers.connect(Metalhead, "Beast Makers to Metalhead")
-    Beast_Makers.connect(Wild_Flight, "Beast Makers to Wild Flight")
     Beast_Makers.connect(Dream_Weavers, "Beast Makers to Dream Weavers")
-    Dream_Weavers.connect(Dark_Passage, "Dream Weavers to Dark Passage")
-    Dream_Weavers.connect(Lofty_Castle, "Dream Weavers to Lofty Castle")
-    Dream_Weavers.connect(Haunted_Towers, "Dream Weavers to Haunted Towers")
-    Dream_Weavers.connect(Jacques, "Dream Weavers to Jacques")
-    Dream_Weavers.connect(Icy_Flight, "Dream Weavers to Icy Flight")
     Dream_Weavers.connect(Gnorc_Gnexus, "Dream Weavers to Gnorc Gnexus")
-    Gnorc_Gnexus.connect(Gnorc_Cove, "Gnorc Gnexus to Gnorc Cove")
-    Gnorc_Gnexus.connect(Twilight_Harbor, "Gnorc Gnexus to Twilight Harbor")
     Gnorc_Gnexus.connect(Gnasty_Gnorc, "Gnorc Gnexus to Gnasty Gnorc")
-    Gnorc_Gnexus.connect(Gnastys_Loot, "Gnorc Gnexus to Gnastys Loot")
+    
+    if world.options.portal_shuffle:
+        regions = [
+            [11, Stone_Hill, "Artisans to Stone Hill"],
+            [12, Dark_Hollow, "Artisans to Dark Hollow"],
+            [13, Town_Square, "Artisans to Town Square"],
+            [14, Toasty, "Artisans to Toasty"],
+            [15, Sunny_Flight, "Artisans to Sunny Flight"],
+            [21, Dry_Canyon, "Peace Keepers to Dry Canyon"],
+            [22, Cliff_Town, "Peace Keepers to Cliff Town"],
+            [23, Ice_Cavern, "Peace Keepers to Ice Cavern"],
+            [24, Doctor_Shemp, "Peace Keepers to Doctor Shemp"],
+            [25, Night_Flight, "Peace Keepers to Night Flight"],
+            [31, Alpine_Ridge, "Magic Crafters to Alpine Ridge"],
+            [32, High_Caves, "Magic Crafters to High Caves"],
+            [33, Wizard_Peak, "Magic Crafters to Wizard Peak"],
+            [34, Blowhard, "Magic Crafters to Blowhard"],
+            [35, Crystal_Flight, "Magic Crafters to Crystal Flight"],
+            [41, Terrace_Village, "Beast Makers to Terrace Village"],
+            [42, Misty_Bog, "Beast Makers to Misty Bog"],
+            [43, Tree_Tops, "Beast Makers to Tree Tops"],
+            [44, Metalhead, "Beast Makers to Metalhead"],
+            [45, Wild_Flight, "Beast Makers to Wild Flight"],
+            [51, Dark_Passage, "Dream Weavers to Dark Passage"],
+            [52, Lofty_Castle, "Dream Weavers to Lofty Castle"],
+            [53, Haunted_Towers, "Dream Weavers to Haunted Towers"],
+            [54, Jacques, "Dream Weavers to Jacques"],
+            [55, Icy_Flight, "Dream Weavers to Icy Flight"],
+            [61, Gnorc_Cove, "Gnorc Gnexus to Gnorc Cove"],
+            [62, Twilight_Harbor, "Gnorc Gnexus to Twilight Harbor"],
+            ]
+        
+        if world.options.include_gnastys_loot:
+            regions.append([64, Gnastys_Loot, "Gnorc Gnexus to Gnastys Loot"])
+        else:
+            Gnorc_Gnexus.connect(Gnastys_Loot, "Gnorc Gnexus to Gnastys Loot")
+            
+        
+        regions_copy = regions.copy()
+        for region in regions:
+            random_region = choice(regions_copy)
+            regions_copy.remove(random_region)
+            shuffled_levels[region[0]] = random_region[0]
+            destination = regions[regions.index(random_region)][1]
+            source = regions[regions.index(region)][2]
+            if region[0] < 20:
+                Artisans.connect(destination, source)
+            elif region[0] < 30:
+                Peace_Keepers.connect(destination, source)
+            elif region[0] < 40:
+                Magic_Crafters.connect(destination, source)
+            elif region[0] < 50:
+                Beast_Makers.connect(destination, source)
+            elif region[0] < 60:
+                Dream_Weavers.connect(destination, source)
+            else:
+                Gnorc_Gnexus.connect(destination, source)
+            
+    else:
+        Artisans.connect(Stone_Hill, "Artisans to Stone Hill")
+        Artisans.connect(Dark_Hollow, "Artisans to Dark Hollow")
+        Artisans.connect(Town_Square, "Artisans to Town Square")
+        Artisans.connect(Toasty, "Artisans to Toasty")
+        Artisans.connect(Sunny_Flight, "Artisans to Sunny Flight")
+        Peace_Keepers.connect(Dry_Canyon, "Peace Keepers to Dry Canyon")
+        Peace_Keepers.connect(Cliff_Town, "Peace Keepers to Cliff Town")
+        Peace_Keepers.connect(Ice_Cavern, "Peace Keepers to Ice Cavern")
+        Peace_Keepers.connect(Doctor_Shemp, "Peace Keepers to Doctor Shemp")
+        Peace_Keepers.connect(Night_Flight, "Peace Keepers to Night Flight")
+        Magic_Crafters.connect(Alpine_Ridge, "Magic Crafters to Alpine Ridge")
+        Magic_Crafters.connect(High_Caves, "Magic Crafters to High Caves")
+        Magic_Crafters.connect(Wizard_Peak, "Magic Crafters to Wizard Peak")
+        Magic_Crafters.connect(Blowhard, "Magic Crafters to Blowhard")
+        Magic_Crafters.connect(Crystal_Flight, "Magic Crafters to Crystal Flight")
+        Beast_Makers.connect(Terrace_Village, "Beast Makers to Terrace Village")
+        Beast_Makers.connect(Misty_Bog, "Beast Makers to Misty Bog")
+        Beast_Makers.connect(Tree_Tops, "Beast Makers to Tree Tops")
+        Beast_Makers.connect(Metalhead, "Beast Makers to Metalhead")
+        Beast_Makers.connect(Wild_Flight, "Beast Makers to Wild Flight")
+        Dream_Weavers.connect(Dark_Passage, "Dream Weavers to Dark Passage")
+        Dream_Weavers.connect(Lofty_Castle, "Dream Weavers to Lofty Castle")
+        Dream_Weavers.connect(Haunted_Towers, "Dream Weavers to Haunted Towers")
+        Dream_Weavers.connect(Jacques, "Dream Weavers to Jacques")
+        Dream_Weavers.connect(Icy_Flight, "Dream Weavers to Icy Flight")
+        Gnorc_Gnexus.connect(Gnorc_Cove, "Gnorc Gnexus to Gnorc Cove")
+        Gnorc_Gnexus.connect(Twilight_Harbor, "Gnorc Gnexus to Twilight Harbor")
+        Gnorc_Gnexus.connect(Gnastys_Loot, "Gnorc Gnexus to Gnastys Loot")
+    
+    return shuffled_levels
+

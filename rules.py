@@ -24,6 +24,7 @@ def set_all_entrance_rules(world: SpyroWorld) -> None:
     Magic_Crafters_to_Beast_Makers = world.get_entrance("Magic Crafters to Beast Makers")
     Beast_Makers_to_Dream_Weavers = world.get_entrance("Beast Makers to Dream Weavers")
     Dream_Weavers_to_Gnorc_Gnexus = world.get_entrance("Dream Weavers to Gnorc Gnexus")
+    Gnorc_Gnexus_to_Gnastys_Loot = world.get_entrance("Gnorc Gnexus to Gnastys Loot")
     
     world.set_rule(Artisans_to_Peace_Keepers, Has("Dragon", 10))
     world.set_rule(Peace_Keepers_to_Magic_Crafters, Has("100 Gems", 12))
@@ -60,7 +61,6 @@ def set_all_entrance_rules(world: SpyroWorld) -> None:
         Gnorc_Gnexus_to_Gnorc_Cove = world.get_entrance("Gnorc Gnexus to Gnorc Cove")
         Gnorc_Gnexus_to_Twilight_Harbor = world.get_entrance("Gnorc Gnexus to Twilight Harbor")
         Gnorc_Gnexus_to_Gnasty_Gnorc = world.get_entrance("Gnorc Gnexus to Gnasty Gnorc")
-        Gnorc_Gnexus_to_Gnastys_Loot = world.get_entrance("Gnorc Gnexus to Gnastys Loot")
         
         world.set_rule(Artisans_to_Stone_Hill, Has("Stone Hill Unlocked"))
         world.set_rule(Artisans_to_Dark_Hollow, Has("Dark Hollow Unlocked"))
@@ -91,6 +91,8 @@ def set_all_entrance_rules(world: SpyroWorld) -> None:
         world.set_rule(Gnorc_Gnexus_to_Twilight_Harbor, Has("Twilight Harbor Unlocked"))
         world.set_rule(Gnorc_Gnexus_to_Gnasty_Gnorc, Has("Gnasty Gnorc Unlocked"))
         world.set_rule(Gnorc_Gnexus_to_Gnastys_Loot, Has("Gnastys Loot Unlocked"))
+    else:
+        world.set_rule(Gnorc_Gnexus_to_Gnastys_Loot, Has("100 Gems", 120) & Has("Dragon", 80) & Has("Egg", 12))
     
 def set_all_location_rules(world: SpyroWorld) -> None:
     pass

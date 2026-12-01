@@ -20,7 +20,7 @@ class SpyroWorld(World):
     origin_region_name = "Artisans"
     
     def create_regions(self) -> None:
-        regions.create_and_connect_regions(self)
+        self.shuffled_levels = regions.create_and_connect_regions(self)
         locations.create_all_locations(self)
 
     def set_rules(self) -> None:
@@ -37,6 +37,8 @@ class SpyroWorld(World):
     
     def fill_slot_data(self) -> Mapping[str, Any]:
         # If you need access to the player's chosen options on the client side, there is a helper for that.
-        return self.options.as_dict(
-            "deathlink", "portal_locks", "starting_portals", "include_gnastys_loot", "life_chest_checks"
+        slot_data = self.options.as_dict(
+            "deathlink", "portal_locks", "starting_portals", "include_gnastys_loot", "life_chest_checks", "portal_shuffle"
         )
+        slot_data["shuffled_levels"] = self.shuffled_levels
+        return slot_data

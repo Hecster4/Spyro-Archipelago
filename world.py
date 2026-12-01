@@ -3,6 +3,7 @@ from typing import Any
 
 from worlds.AutoWorld import World
 
+from .client.Levels import levels
 from . import items, locations, regions, rules, web_world
 from . import options as spyro_options  # rename due to a name conflict with World.options
 
@@ -34,6 +35,12 @@ class SpyroWorld(World):
     
     def get_filler_item_name(self) -> str:
         return items.get_random_filler_item_name(self)
+    
+    def write_spoiler(self, spoiler_handle):
+        if self.options.portal_shuffle:
+            spoiler_handle.write("\nShuffled Portals:\n")
+            for shuffled_level in self.shuffled_levels:
+                spoiler_handle.write(f'{levels[shuffled_level].name.title()}: {levels[self.shuffled_levels[shuffled_level]].name.title()}\n')
     
     def fill_slot_data(self) -> Mapping[str, Any]:
         # If you need access to the player's chosen options on the client side, there is a helper for that.

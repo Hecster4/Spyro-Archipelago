@@ -27,12 +27,14 @@ totalGemsOffset = 0x75860
 totalDragonsOffset = 0x75750
 totalEggsOffset = 0x75810
 gnastyAnimationOffset = 0x160f08
-currentLevelIDOffset = 0x7596c
+currentLevelIDOffset = 0x7596C
 currentGameStateOffset = 0x757d8
 gameLoadedFlagOffset = 0x7581C
 spyroStateOffset = 0x78AD0
 spyroHealthOffset = 0x78BBC
 enteredLevelStruct = 0x78E78
+portalToExitFromInHW = 0x758AC
+hubToExitIn = 0x758B4
 value = ctypes.c_int()
 totalGems = ctypes.c_int()
 totalDragons = ctypes.c_int()
@@ -1335,7 +1337,12 @@ async def mainloop(ctx: CommonContext):
             del levels[64]
             del levels[60].connectedLevelIDs[3]
             del levels[60].connectedLevelIDOffsets[3]
-    
+            
+        if ctx.slot_data["portal_shuffle"]:
+            shuffled_levels = ctx.slot_data["shuffled_levels"]
+            ubyte = ctypes.c_ubyte(1) 
+            for i in range(6):
+                WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + enteredLevelStruct + (6 * i), wintypes.LPVOID), ctypes.byref(ubyte), ctypes.sizeof(ubyte), None)
     
         while True:
             ReadProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + currentLevelIDOffset, wintypes.LPVOID), ctypes.byref(currentLevelID), ctypes.sizeof(currentLevelID), None)
@@ -1356,6 +1363,7 @@ async def mainloop(ctx: CommonContext):
                         
                         
                         
+                if ctx.slot_data["portal_locks"] or ctx.slot_data["portal_shuffle"]:
                     if level.internalID == 60:
                          if level.dragonsTotal >= 1:
                             byte = ctypes.c_byte(1)
@@ -1366,9 +1374,9 @@ async def mainloop(ctx: CommonContext):
                                 GnastysLootJump = wintypes.DWORD(0x0802062e)
                                 WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + 0x8187C, wintypes.LPVOID), ctypes.byref(GnastysLootJump), ctypes.sizeof(GnastysLootJump), None)
                 
-                byte = ctypes.c_byte(1)
-                for offset in dragonHeadChecksArtisans:
-                    WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + offset, wintypes.LPVOID), ctypes.byref(byte), ctypes.sizeof(byte), None)
+                    byte = ctypes.c_byte(1)
+                    for offset in dragonHeadChecksArtisans:
+                        WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + offset, wintypes.LPVOID), ctypes.byref(byte), ctypes.sizeof(byte), None)
             
             #Writing to the gem, dragon and egg totals with the current amount of each received
             WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + totalGemsOffset, wintypes.LPVOID), ctypes.byref(totalGems), ctypes.sizeof(totalGems), None)
@@ -1449,22 +1457,47 @@ async def mainloop(ctx: CommonContext):
                             ReadProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + totalLivesOffset, wintypes.LPVOID), ctypes.byref(c_int), ctypes.sizeof(c_int), None)
                             c_int.value -= 1
                             WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + totalLivesOffset, wintypes.LPVOID), ctypes.byref(c_int), ctypes.sizeof(c_int), None)
-                    
-            for level in levels:
-                level = levels[level]
-                if not level.isHub:
-                    #Changing the name of level based on if it have been unlocked
-                    for network_item in ctx.items_received: 
-                        if level.internalID == network_item.item:
-                            keys = list(levels.keys())
-                            byte = ctypes.c_byte(1)
-                            WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + enteredLevelStruct + keys.index(level.internalID), wintypes.LPVOID), ctypes.byref(byte), ctypes.sizeof(byte), None)
                             
-                            name = ctypes.create_string_buffer(level.name.encode("utf-8"))
-                            break
-                    else:
-                        name = ctypes.create_string_buffer(b'LOCKED')
-                    WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + level.nameOffset, wintypes.LPVOID), ctypes.byref(name), ctypes.sizeof(name), None)
+            if ctx.slot_data["portal_shuffle"]:
+                for connectedLevelID in level.connectedLevelIDs:
+                    if connectedLevelID != 63:
+                        connectedLevelIDOffset = level.connectedLevelIDOffsets[level.connectedLevelIDs.index(connectedLevelID)]
+                        shuffledLevelID = ctypes.c_ubyte(shuffled_levels[str(connectedLevelID)])
+                        WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + connectedLevelIDOffset, wintypes.LPVOID), ctypes.byref(shuffledLevelID), ctypes.sizeof(shuffledLevelID), None)
+                
+                gameState = ctypes.c_ubyte()
+                ReadProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + currentGameStateOffset, wintypes.LPVOID), ctypes.byref(gameState), ctypes.sizeof(gameState), None)
+                if gameState.value == 0x1:
+                    returnPortalID = ctypes.c_ubyte()
+                    ReadProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + portalToExitFromInHW, wintypes.LPVOID), ctypes.byref(returnPortalID), ctypes.sizeof(returnPortalID), None)
+                    if returnPortalID.value:
+                        if not level.isHub:
+                            for shuffled_level in shuffled_levels:
+                                if shuffled_levels[shuffled_level] == currentLevelID.value:
+                                    returnPortalID = ctypes.c_ubyte(int(shuffled_level))
+                                    WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + portalToExitFromInHW, wintypes.LPVOID), ctypes.byref(returnPortalID), ctypes.sizeof(returnPortalID), None)
+                                    returnLevelID = ctypes.c_ubyte(returnPortalID.value - (returnPortalID.value % 10))
+                                    WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + hubToExitIn, wintypes.LPVOID), ctypes.byref(returnLevelID), ctypes.sizeof(returnLevelID), None)
+            
+            if ctx.slot_data["portal_locks"]:
+                for level in levels:
+                    level = levels[level]
+                    if not level.isHub:
+                        #Changing the name of level based on if it have been unlocked
+                        for network_item in ctx.items_received: 
+                            if level.internalID == network_item.item:
+                                keys = list(levels.keys())
+                                byte = ctypes.c_byte(1)
+                                WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + enteredLevelStruct + keys.index(level.internalID), wintypes.LPVOID), ctypes.byref(byte), ctypes.sizeof(byte), None)
+                                
+                                name = ctypes.create_string_buffer(level.name.encode("utf-8"))
+                                break
+                        else:
+                            if ctx.slot_data["portal_shuffle"]:
+                                name = ctypes.create_string_buffer(b'!' + level.name[1:len(level.name)].encode("utf-8"))
+                            else:
+                                name = ctypes.create_string_buffer(b'LOCKED')
+                        WriteProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + level.nameOffset, wintypes.LPVOID), ctypes.byref(name), ctypes.sizeof(name), None)
             
             #Checking Gnasty's animation address to see if it has a value of 8, which is the animation for him being defeated
             ReadProcessMemory(ctx.hProcess, ctypes.cast(ctx.mapViewBaseAddress.value + gnastyAnimationOffset, wintypes.LPVOID), ctypes.byref(gnastyAnimation), ctypes.sizeof(gnastyAnimation), None)
@@ -1480,7 +1513,7 @@ async def mainloop(ctx: CommonContext):
             await asyncio.sleep(0.033)
         
     except Exception as e:
-        logger.info(f"{e} Please restart client")
+        logger.info(f"{e}: Please restart client")
             
         
 async def kill_spyro(ctx: CommonContext):

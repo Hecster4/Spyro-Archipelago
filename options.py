@@ -46,6 +46,14 @@ class LifeChestChecks(Toggle):
     
     default = 'false'
     
+class PortalShuffle(Toggle):
+    """
+    Shuffle where all portals will send the player, Gnasty Gnorc is not shuffled
+    """
+    display_name = "Portal Shuffle"
+    
+    default = 'false'
+    
 @dataclass
 class SpyroOptions(PerGameCommonOptions):
     deathlink: Deathlink
@@ -53,9 +61,10 @@ class SpyroOptions(PerGameCommonOptions):
     starting_portals: StartingPortals
     include_gnastys_loot: IncludeGnastysLoot
     life_chest_checks: LifeChestChecks
+    portal_shuffle: PortalShuffle
     
 option_groups = [
     OptionGroup(
         "Gameplay Options",
-        [Deathlink, PortalLocks, StartingPortals, IncludeGnastysLoot, LifeChestChecks]
+        [Deathlink, PortalLocks, StartingPortals, IncludeGnastysLoot, LifeChestChecks, PortalShuffle]
     )]

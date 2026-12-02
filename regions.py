@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from random import choice
-
 from typing import TYPE_CHECKING
 
 from BaseClasses import Entrance, Region
@@ -11,8 +9,8 @@ if TYPE_CHECKING:
     
 def create_and_connect_regions(world: SpyroWorld) -> dict[int, int]:
     create_all_regions(world)
-    shuffled_levels = connect_regions(world)
-    return shuffled_levels
+    shuffled_portals = connect_regions(world)
+    return shuffled_portals
     
 def create_all_regions(world: SpyroWorld) -> None:
     Artisans = Region("Artisans", world.player, world.multiworld)
@@ -92,7 +90,7 @@ def create_all_regions(world: SpyroWorld) -> None:
     world.multiworld.regions += regions
     
 def connect_regions(world: SpyroWorld) -> dict[int, int]:
-    shuffled_levels: dict = {}
+    shuffled_portals: dict = {}
     
     Artisans = world.get_region("Artisans")
     Stone_Hill = world.get_region("Stone Hill")
@@ -172,27 +170,51 @@ def connect_regions(world: SpyroWorld) -> dict[int, int]:
             regions.append([64, Gnastys_Loot, "Gnorc Gnexus to Gnastys Loot"])
         else:
             Gnorc_Gnexus.connect(Gnastys_Loot, "Gnorc Gnexus to Gnastys Loot")
-            
         
-        regions_copy = regions.copy()
-        for region in regions:
-            random_region = choice(regions_copy)
-            regions_copy.remove(random_region)
-            shuffled_levels[region[0]] = random_region[0]
-            destination = regions[regions.index(random_region)][1]
-            source = regions[regions.index(region)][2]
-            if region[0] < 20:
-                Artisans.connect(destination, source)
-            elif region[0] < 30:
-                Peace_Keepers.connect(destination, source)
-            elif region[0] < 40:
-                Magic_Crafters.connect(destination, source)
-            elif region[0] < 50:
-                Beast_Makers.connect(destination, source)
-            elif region[0] < 60:
-                Dream_Weavers.connect(destination, source)
-            else:
-                Gnorc_Gnexus.connect(destination, source)
+        if hasattr(world.multiworld, "re_gen_passthrough"):
+            shuffled_portals = world.multiworld.re_gen_passthrough["Spyro the Dragon (DuckStation)"]["shuffled_portals"]
+            for shuffled_portal in shuffled_portals:
+                for region in regions:
+                    if int(shuffled_portal) in region:
+                        source = regions[regions.index(region)][2]
+                        break
+                for region in regions:
+                    if int(shuffled_portals[shuffled_portal]) in region:
+                        destination = regions[regions.index(region)][1] 
+                        break
+                if int(shuffled_portal) < 20:
+                    Artisans.connect(destination, source)
+                elif int(shuffled_portal) < 30:
+                    Peace_Keepers.connect(destination, source)
+                elif int(shuffled_portal) < 40:
+                    Magic_Crafters.connect(destination, source)
+                elif int(shuffled_portal) < 50:
+                    Beast_Makers.connect(destination, source)
+                elif int(shuffled_portal) < 60:
+                    Dream_Weavers.connect(destination, source)
+                else:
+                    Gnorc_Gnexus.connect(destination, source)
+                
+        else:
+            regions_copy = regions.copy()
+            for region in regions:
+                random_region = world.multiworld.random.choice(regions_copy)
+                regions_copy.remove(random_region)
+                shuffled_portals[region[0]] = random_region[0]
+                destination = regions[regions.index(random_region)][1]
+                source = regions[regions.index(region)][2]
+                if region[0] < 20:
+                    Artisans.connect(destination, source)
+                elif region[0] < 30:
+                    Peace_Keepers.connect(destination, source)
+                elif region[0] < 40:
+                    Magic_Crafters.connect(destination, source)
+                elif region[0] < 50:
+                    Beast_Makers.connect(destination, source)
+                elif region[0] < 60:
+                    Dream_Weavers.connect(destination, source)
+                else:
+                    Gnorc_Gnexus.connect(destination, source)
             
     else:
         Artisans.connect(Stone_Hill, "Artisans to Stone Hill")
@@ -224,5 +246,5 @@ def connect_regions(world: SpyroWorld) -> dict[int, int]:
         Gnorc_Gnexus.connect(Twilight_Harbor, "Gnorc Gnexus to Twilight Harbor")
         Gnorc_Gnexus.connect(Gnastys_Loot, "Gnorc Gnexus to Gnastys Loot")
     
-    return shuffled_levels
+    return shuffled_portals
 

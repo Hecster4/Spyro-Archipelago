@@ -21,7 +21,7 @@ class SpyroWorld(World):
     origin_region_name = "Artisans"
     
     def create_regions(self) -> None:
-        self.shuffled_levels = regions.create_and_connect_regions(self)
+        self.shuffled_portals = regions.create_and_connect_regions(self)
         locations.create_all_locations(self)
 
     def set_rules(self) -> None:
@@ -39,13 +39,16 @@ class SpyroWorld(World):
     def write_spoiler(self, spoiler_handle):
         if self.options.portal_shuffle:
             spoiler_handle.write("\nShuffled Portals:\n")
-            for shuffled_level in self.shuffled_levels:
-                spoiler_handle.write(f'{levels[shuffled_level].name.title()}: {levels[self.shuffled_levels[shuffled_level]].name.title()}\n')
+            for shuffled_portal in self.shuffled_portals:
+                spoiler_handle.write(f'{levels[shuffled_portal].name.title()}: {levels[self.shuffled_portals[shuffled_portal]].name.title()}\n')
+    
+    def interpret_slot_data(self, slot_data):
+        return slot_data
     
     def fill_slot_data(self) -> Mapping[str, Any]:
         # If you need access to the player's chosen options on the client side, there is a helper for that.
         slot_data = self.options.as_dict(
             "deathlink", "portal_locks", "starting_portals", "include_gnastys_loot", "life_chest_checks", "portal_shuffle"
         )
-        slot_data["shuffled_levels"] = self.shuffled_levels
+        slot_data["shuffled_portals"] = self.shuffled_portals
         return slot_data
